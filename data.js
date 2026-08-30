@@ -6,9 +6,9 @@
    ============================================================ */
 
 export const org = {
-  product: "Pioneer Training OS",
+  product: "The Pioneer Lodge",
   wordmark: "Pioneer",
-  tagline: "Training OS · Knoxville",
+  tagline: "The Lodge · Knoxville",
   footer: "Pioneer Training House · July 2026",
   user: { name: "Adam Haynes", initials: "AH", first: "Adam" },
   context: {

@@ -1,7 +1,11 @@
-# Pioneer Training OS — static mirror
+# The Pioneer Lodge
+
+<https://thepioneerlodge.com>
 
 A visual recreation of the Pioneer Training OS interface: the same layout,
 type, colour system, and section structure, rebuilt as a plain static site.
+The product is presented as **The Pioneer Lodge**; "The Lodge" remains the
+name of the dashboard section.
 
 All content is **illustrative sample data**. Nothing reads from ServiceTitan,
 a database, or any other system — there is no auth, no API, and no backend.

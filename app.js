@@ -140,7 +140,10 @@ function renderShell() {
 
 function renderPage() {
   $("#page").innerHTML = VIEWS[ui.section]();
-  document.title = `${TITLES[ui.section]} | ${org.product}`;
+  document.title =
+    ui.section === "lodge"
+      ? org.product
+      : `${TITLES[ui.section]} \u00b7 ${org.product}`;
   window.scrollTo({ top: 0 });
 }
 

@@ -1853,3 +1853,47 @@ input, select, textarea { font: inherit; color: inherit; }
   .segment__btn { min-height: 34px; }
   .btn { min-height: 40px; }
 }
+
+/* ============================================================
+   Empty states
+   ============================================================ */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+  padding: 40px 24px 44px;
+}
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-soft);
+  color: var(--brass-dark);
+}
+.empty__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-950);
+}
+.empty__hint {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 46ch;
+}
+
+.field__note {
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line);
+  background: var(--surface-soft);
+  font-size: 12.5px;
+  color: var(--muted);
+}

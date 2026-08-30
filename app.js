@@ -40,7 +40,7 @@ function topbar() {
       <div class="topbar__tools">
         <button class="iconbtn" type="button" aria-label="Notifications">
           ${icon("bell")}
-          <span class="iconbtn__dot">${org.notifications}</span>
+          ${org.notifications ? `<span class="iconbtn__dot">${org.notifications}</span>` : ""}
         </button>
         <button class="iconbtn" type="button" aria-label="Preferences">${icon("sliders")}</button>
         <button class="avatarbtn" type="button" aria-label="Account">

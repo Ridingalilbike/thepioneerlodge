@@ -1,7 +1,7 @@
 import { icon } from "./icons.js";
 import { ui } from "./state.js";
 import {
-  lodge, people, technicianDetail, training, calendar,
+  lodge, people, training, calendar,
   coaching, skills, field, growth, systems, admin,
   adminUsers, roleOptions, scopeOptions, accessToggles,
   permissionTemplates, configurationCards, auditEntries,
@@ -52,6 +52,25 @@ function cardHead(eyebrow, title, right = "") {
     </div>`;
 }
 
+
+/* Shown wherever a list has no rows yet. */
+function empty(iconName, title, hint) {
+  return `
+    <div class="empty">
+      <span class="empty__icon">${icon(iconName, "icon icon-lg")}</span>
+      <p class="empty__title">${esc(title)}</p>
+      ${hint ? `<p class="empty__hint">${esc(hint)}</p>` : ""}
+    </div>`;
+}
+
+/* Wraps an empty state in a card so it sits in the page rhythm. */
+function emptyCard(eyebrow, title, iconName, message, hint) {
+  return `
+    <section class="card">
+      ${cardHead(eyebrow, title)}
+      ${empty(iconName, message, hint)}
+    </section>`;
+}
 
 /* Wood-panel tab strip. `view` namespaces the state key. */
 function tabbar(view, tabs, active) {
@@ -212,150 +231,155 @@ function areaChart(c) {
 export function viewLodge() {
   const d = lodge;
 
-  const hero = `
-    <section class="hero">
-      <div>
-        <p class="hero__eyebrow">${icon("compass", "icon icon-sm")}${esc(d.hero.eyebrow)}</p>
-        <h2 class="hero__title">${esc(d.hero.title)}</h2>
-        <p class="hero__body">${esc(d.hero.body)}</p>
-        <div class="hero__actions">${d.hero.actions.map(btn).join("")}</div>
-      </div>
-      <aside class="notecard">
-        <div class="notecard__top">
-          ${icon("sun", "icon icon-lg")}
-          <span class="notecard__temp num">${esc(d.weather.temp)}</span>
-          <span class="pill pill--red" style="margin-left:auto">${esc(d.weather.badge)}</span>
-        </div>
-        <div class="notecard__stats">
-          ${d.weather.stats.map(([k, v]) => `<span>${esc(k)} <strong class="num">${esc(v)}</strong></span>`).join("")}
-        </div>
-        <p class="notecard__impact">${icon("alert", "icon icon-sm")}<span>${esc(d.weather.impact)}</span></p>
-      </aside>
-    </section>`;
-
-  const kpis = `
-    <section class="card kpigrid">
-      ${d.kpis
-        .map(
-          (k) => `
-        <article class="kpi">
-          <div class="kpi__head">
-            <p class="kpi__label">${esc(k.label)}</p>
-            <span class="kpi__delta kpi__delta--${k.dir}">
-              ${icon(k.dir === "up" ? "arrowUp" : "arrowDown", "icon icon-sm")}${esc(k.delta)}
-            </span>
-          </div>
-          <p class="kpi__value num">${esc(k.value)}</p>
-          <p class="kpi__note">${esc(k.note)}</p>
-        </article>`
-        )
-        .join("")}
-    </section>`;
-
-  const actions = `
-    <section class="card">
-      ${cardHead("Action center", "4 decisions waiting", `<span class="badge-count">${d.actionCenter.length}</span>`)}
-      <div class="rows">
-        ${d.actionCenter
+  const kpis = d.kpis.length
+    ? `<section class="card kpigrid">
+        ${d.kpis
           .map(
-            (a) => `
-          <article class="action">
-            <div class="tile-icon tile-icon--${a.tone}">${icon(a.icon)}</div>
-            <div class="action__main">
-              <div class="action__tags">
-                <span class="tag tag--${a.tone}">${esc(a.tag)}</span>
-                <span class="tag tag--muted">Owner: Adam</span>
-              </div>
-              <h3 class="action__title">${esc(a.title)}</h3>
-              <p class="action__desc">${esc(a.desc)}</p>
-              <button class="linkbtn" type="button">${esc(a.link)}${icon("chevronRight", "icon icon-sm")}</button>
+            (k) => `
+          <article class="kpi">
+            <div class="kpi__head">
+              <p class="kpi__label">${esc(k.label)}</p>
+              ${
+                k.delta
+                  ? `<span class="kpi__delta kpi__delta--${k.dir}">
+                       ${icon(k.dir === "up" ? "arrowUp" : "arrowDown", "icon icon-sm")}${esc(k.delta)}
+                     </span>`
+                  : ""
+              }
             </div>
-            <button class="action__check" type="button" aria-label="Mark handled">
-              ${icon("check", "icon icon-sm")}
-            </button>
+            <p class="kpi__value num">${esc(k.value)}</p>
+            <p class="kpi__note">${esc(k.note || "")}</p>
           </article>`
           )
           .join("")}
-      </div>
-    </section>`;
+      </section>`
+    : emptyCard(
+        "Department pulse",
+        "No measures yet",
+        "gauge",
+        "Nothing is being tracked.",
+        "Add the measures this department is judged on, and they will appear here."
+      );
 
-  const legend = `<div class="chart__legend">${lodge.chart.series
-    .map(
-      (s) =>
-        `<span class="legend"><span class="legend__dot" style="background:${s.color}"></span>${esc(s.name)}</span>`
-    )
-    .join("")}</div>`;
+  const actions = d.actionCenter.length
+    ? `<section class="card">
+        ${cardHead("Action center", `${d.actionCenter.length} decisions waiting`,
+          `<span class="badge-count">${d.actionCenter.length}</span>`)}
+        <div class="rows">
+          ${d.actionCenter
+            .map(
+              (a) => `
+            <article class="action">
+              <div class="tile-icon tile-icon--${a.tone}">${icon(a.icon)}</div>
+              <div class="action__main">
+                <div class="action__tags">
+                  <span class="tag tag--${a.tone}">${esc(a.tag)}</span>
+                </div>
+                <h3 class="action__title">${esc(a.title)}</h3>
+                <p class="action__desc">${esc(a.desc)}</p>
+                <button class="linkbtn" type="button">${esc(a.link)}${icon("chevronRight", "icon icon-sm")}</button>
+              </div>
+              <button class="action__check" type="button" aria-label="Mark handled">
+                ${icon("check", "icon icon-sm")}
+              </button>
+            </article>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    : emptyCard(
+        "Action center",
+        "Nothing waiting",
+        "check",
+        "No decisions are queued.",
+        "Overdue training, unverified skills, and open reviews will collect here."
+      );
 
-  const chart = `
-    <section class="card">
-      ${cardHead(d.chart.eyebrow, d.chart.title, legend)}
-      <div class="card__body">
-        ${areaChart(d.chart)}
-        <p class="callout">${icon("sparkle", "icon icon-sm")}<span>${esc(d.chart.callout)}</span></p>
-      </div>
-    </section>`;
+  const hasChart = d.chart.series.length && d.chart.labels.length;
+  const legend = hasChart
+    ? `<div class="chart__legend">${d.chart.series
+        .map(
+          (s) =>
+            `<span class="legend"><span class="legend__dot" style="background:${s.color}"></span>${esc(s.name)}</span>`
+        )
+        .join("")}</div>`
+    : "";
 
-  const watch = `
-    <section class="card">
-      ${cardHead(
+  const chart = hasChart
+    ? `<section class="card">
+        ${cardHead(d.chart.eyebrow, d.chart.title, legend)}
+        <div class="card__body">
+          ${areaChart(d.chart)}
+          ${d.chart.callout ? `<p class="callout">${icon("sparkle", "icon icon-sm")}<span>${esc(d.chart.callout)}</span></p>` : ""}
+        </div>
+      </section>`
+    : "";
+
+  const watch = people.length
+    ? `<section class="card">
+        ${cardHead("People to watch", "Performance and development",
+          `<button class="linkbtn" type="button" data-go="team">Open team${icon("chevronRight", "icon icon-sm")}</button>`)}
+        <div class="rows">
+          ${people
+            .slice(0, 5)
+            .map(
+              (p) => `
+            <button class="row row--link" type="button" data-go="team">
+              ${avatar(p)}
+              <div class="row__main">
+                <p class="row__title">${esc(p.name)}</p>
+                <p class="row__sub">${esc(p.role)}</p>
+              </div>
+              <span class="pill pill--${p.tone}">${esc(p.status)}</span>
+              ${icon("chevronRight", "icon icon-sm row__chev")}
+            </button>`
+            )
+            .join("")}
+        </div>
+      </section>`
+    : emptyCard(
         "People to watch",
-        "Performance and development",
-        `<button class="linkbtn" type="button">Open team${icon("chevronRight", "icon icon-sm")}</button>`
-      )}
-      <div class="rows">
-        ${people
-          .slice(0, 5)
-          .map(
-            (p) => `
-          <button class="row row--link" type="button">
-            ${avatar(p)}
-            <div class="row__main">
-              <p class="row__title">${esc(p.name)}</p>
-              <p class="row__sub">${esc(p.role)}</p>
-            </div>
-            <div style="text-align:right">
-              <p class="row__title num">${esc(p.revenue)}</p>
-              <p class="row__sub">Revenue</p>
-            </div>
-            <span class="pill pill--${p.tone}">${esc(p.status)}</span>
-            ${icon("chevronRight", "icon icon-sm row__chev")}
-          </button>`
-          )
-          .join("")}
-      </div>
-    </section>`;
+        "No roster yet",
+        "users",
+        "Nobody has been added to the department.",
+        "Add technicians in Admin Workshop, then their development shows up here."
+      );
 
-  const agenda = `
-    <section class="card">
-      ${cardHead(
-        d.agenda.eyebrow,
-        d.agenda.title,
-        `<span class="pill pill--brass">${esc(d.agenda.duration)}</span>`
-      )}
-      <div class="agenda">
-        ${d.agenda.items
-          .map(
-            (it) => `
-          <div class="agenda__item">
-            <span class="agenda__dot ${it.active ? "agenda__dot--active" : ""}"></span>
-            <span class="agenda__dur num">${it.min}<span>min</span></span>
-            <div>
-              <p class="agenda__title">${esc(it.title)}</p>
-              <p class="agenda__meta">${esc(it.meta)}</p>
-            </div>
-          </div>`
-          )
-          .join("")}
-      </div>
-      <div class="card__foot">
-        ${btn({ label: d.agenda.cta, kind: "primary", icon: "chevronRight" })
-          .replace('class="btn btn--primary"', 'class="btn btn--primary btn--wide"')}
-      </div>
-    </section>`;
+  const agenda = d.agenda.items.length
+    ? `<section class="card">
+        ${cardHead(d.agenda.eyebrow, d.agenda.title,
+          d.agenda.duration ? `<span class="pill pill--brass">${esc(d.agenda.duration)}</span>` : "")}
+        <div class="agenda">
+          ${d.agenda.items
+            .map(
+              (it) => `
+            <div class="agenda__item">
+              <span class="agenda__dot ${it.active ? "agenda__dot--active" : ""}"></span>
+              <span class="agenda__dur num">${it.min}<span>min</span></span>
+              <div>
+                <p class="agenda__title">${esc(it.title)}</p>
+                <p class="agenda__meta">${esc(it.meta)}</p>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <div class="card__foot">
+          <button class="btn btn--primary btn--wide" type="button">
+            <span>${esc(d.agenda.cta)}</span>${icon("chevronRight", "icon icon-sm")}
+          </button>
+        </div>
+      </section>`
+    : emptyCard(
+        "Next session",
+        "No session scheduled",
+        "calendar",
+        "Nothing is on the training calendar.",
+        "Schedule a session and its agenda appears here."
+      );
 
   return `
     ${pageHead(d)}
-    ${hero}
     ${kpis}
     ${actions}
     ${chart}
@@ -367,12 +391,27 @@ export function viewLodge() {
    Team
    ============================================================ */
 export function viewTeam() {
+  const head = pageHead({
+    eyebrow: "People system",
+    title: "Team development",
+    sub: "Performance, verified ability, coaching, and readiness in one technician record.",
+    actions: [{ label: "New coaching plan", icon: "plus", kind: "primary" }],
+  });
+
+  if (!people.length) {
+    return `${head}${emptyCard(
+      "People system",
+      "No technicians yet",
+      "users",
+      "The department roster is empty.",
+      "Add profiles in Admin Workshop. Each one gets a training record, skill coverage, and a coaching history."
+    )}`;
+  }
+
   const group = ui.filters.team;
   const query = ui.teamQuery.trim().toLowerCase();
   const visible = people.filter(
-    (p) =>
-      (group === "All" || p.team === group) &&
-      p.name.toLowerCase().includes(query)
+    (p) => (group === "All" || p.team === group) && p.name.toLowerCase().includes(query)
   );
   const selected = people.find((p) => p.id === ui.selected.technician) || people[0];
 
@@ -395,10 +434,10 @@ export function viewTeam() {
         </div>
       </div>
       <div class="matrix-wrap">
-        <table class="matrix" style="min-width:600px">
+        <table class="matrix" style="min-width:520px">
           <thead>
             <tr>
-              <th>Technician</th><th>Revenue</th><th>Training</th>
+              <th>Technician</th><th>Training</th>
               <th style="text-align:right;padding-right:18px">Status</th>
             </tr>
           </thead>
@@ -422,13 +461,9 @@ export function viewTeam() {
                   </button>
                 </td>
                 <td>
-                  <p class="row__title num">${esc(p.revenue)}</p>
-                  <p class="row__sub">MTD</p>
-                </td>
-                <td>
                   <div style="display:flex;align-items:center;gap:10px;min-width:150px">
-                    <div class="meter" style="flex:1"><span class="meter__fill" style="width:${p.training}%"></span></div>
-                    <span class="row__sub num">${p.training}%</span>
+                    <div class="meter" style="flex:1"><span class="meter__fill" style="width:${p.training || 0}%"></span></div>
+                    <span class="row__sub num">${p.training || 0}%</span>
                   </div>
                 </td>
                 <td style="text-align:right;padding-right:18px">
@@ -437,7 +472,7 @@ export function viewTeam() {
               </tr>`
                     )
                     .join("")
-                : `<tr><td colspan="4" class="emptystate">
+                : `<tr><td colspan="3" class="emptystate">
                      ${icon("search", "icon")}
                      <span>No technician matches &ldquo;${esc(ui.teamQuery)}&rdquo;.</span>
                    </td></tr>`
@@ -446,20 +481,6 @@ export function viewTeam() {
         </table>
       </div>
     </section>`;
-
-  const t = technicianDetail;
-  const stats = [
-    { label: "Revenue", value: selected.revenue },
-    {
-      label: "Close rate",
-      value: selected.closeRate === null ? "—" : `${selected.closeRate}%`,
-    },
-    {
-      label: "Callbacks",
-      value: `${selected.callbackRate.toFixed(1)}%`,
-      tone: selected.callbackRate > 3 ? "red" : null,
-    },
-  ];
 
   const detail = `
     <section class="card">
@@ -475,49 +496,19 @@ export function viewTeam() {
         <span class="pill pill--${selected.tone}">${esc(selected.status)}</span>
       </div>
 
-      <div class="grid grid--3" style="gap:0;border-bottom:1px solid var(--line-soft)">
-        ${stats
-          .map(
-            (s, i) => `
-          <div style="padding:16px 18px;${i < 2 ? "border-right:1px solid var(--line-soft)" : ""}">
-            <p class="kpi__label">${esc(s.label)}</p>
-            <p class="kpi__value num" style="font-size:25px;margin:6px 0 0;${s.tone === "red" ? "color:var(--red)" : ""}">${esc(s.value)}</p>
-          </div>`
-          )
-          .join("")}
-      </div>
-
       <div class="card__body" style="padding-top:16px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
-          <p class="kpi__label">${esc(t.signal.label)}</p>
-          <span class="row__sub num" style="color:var(--brass-dark);font-weight:700">${selected.training}% complete</span>
+          <p class="kpi__label">Training progress</p>
+          <span class="row__sub num" style="color:var(--brass-dark);font-weight:700">${selected.training || 0}% complete</span>
         </div>
         <div class="meter" style="margin:9px 0 8px">
-          <span class="meter__fill meter__fill--brass" style="width:${selected.training}%"></span>
+          <span class="meter__fill meter__fill--brass" style="width:${selected.training || 0}%"></span>
         </div>
-        <p class="row__sub">${
-          selected.tone === "red"
-            ? esc(t.signal.note)
-            : "Development is on pace. Keep the current assignments moving and verify in the field."
-        }</p>
       </div>
 
-      <div style="padding:0 18px">
+      <div style="padding:0 18px 4px">
         <p class="kpi__label" style="margin-bottom:4px">Current assignments</p>
-        <div class="rows">
-          ${t.assignments
-            .map(
-              (a) => `
-            <div class="row" style="padding-left:0;padding-right:0">
-              <div class="tile-icon tile-icon--brass">${icon("book")}</div>
-              <div class="row__main">
-                <p class="row__title" style="font-size:13.5px">${esc(a.title)}</p>
-                <p class="row__sub">${esc(a.meta)}</p>
-              </div>
-            </div>`
-            )
-            .join("")}
-        </div>
+        ${empty("book", "No training assigned.", "Assign a module from the Training section.")}
       </div>
 
       <div class="card__foot" style="border-top:0;padding-top:8px">
@@ -529,12 +520,7 @@ export function viewTeam() {
 
   return `
     <p class="sr-only" role="status">${visible.length} of ${people.length} technicians shown. ${esc(selected.name)} selected.</p>
-    ${pageHead({
-      eyebrow: "People system",
-      title: "Team development",
-      sub: "Performance, verified ability, coaching, and readiness in one technician record.",
-      actions: [{ label: "New coaching plan", icon: "plus", kind: "primary" }],
-    })}
+    ${head}
     ${roster}
     ${detail}`;
 }
@@ -545,7 +531,8 @@ export function viewTeam() {
 export function viewTraining() {
   const d = training;
 
-  const banner = `
+  const banner = d.session
+    ? `
     <section class="sessionbanner">
       <div class="datechip">
         <p class="datechip__m">${esc(d.session.month)}</p>
@@ -556,25 +543,27 @@ export function viewTraining() {
         <h2 class="sessionbanner__title">${esc(d.session.title)}</h2>
         <p class="sessionbanner__desc">${esc(d.session.desc)}</p>
         <p class="sessionbanner__meta">
-          ${d.session.meta.map((m) => `<span>${icon(m.icon, "icon icon-sm")}${esc(m.text)}</span>`).join("")}
+          ${(d.session.meta || []).map((m) => `<span>${icon(m.icon, "icon icon-sm")}${esc(m.text)}</span>`).join("")}
         </p>
       </div>
-      <div class="sessionbanner__actions">${d.session.actions.map(btn).join("")}</div>
-    </section>`;
+      <div class="sessionbanner__actions">${(d.session.actions || []).map(btn).join("")}</div>
+    </section>`
+    : "";
 
-  const stats = `
-    <section class="grid grid--4">
-      ${d.stats
-        .map(
-          (s) => `
-        <article class="stat">
-          <p class="stat__label">${esc(s.label)}</p>
-          <p class="stat__value num">${esc(s.value)}</p>
-          <p class="stat__note">${esc(s.note)}</p>
-        </article>`
-        )
-        .join("")}
-    </section>`;
+  const stats = d.stats.length
+    ? `<section class="grid grid--4">
+        ${d.stats
+          .map(
+            (st) => `
+          <article class="stat">
+            <p class="stat__label">${esc(st.label)}</p>
+            <p class="stat__value num">${esc(st.value)}</p>
+            <p class="stat__note">${esc(st.note || "")}</p>
+          </article>`
+          )
+          .join("")}
+      </section>`
+    : "";
 
   const cat = ui.filters.training;
   const visibleModules =
@@ -587,24 +576,37 @@ export function viewTraining() {
           <p class="card__eyebrow">Learning library</p>
           <h2 class="card__title" style="font-size:21px">Modules and verification</h2>
         </div>
-        <div class="segment">
-          ${d.filters
-            .map(
-              (f) => `<button class="segment__btn ${f === cat ? "is-active" : ""}"
-                        type="button" aria-pressed="${f === cat}"
-                        data-trainingcat="${esc(f)}">${esc(f)}</button>`
-            )
-            .join("")}
-        </div>
+        ${
+          d.modules.length
+            ? `<div class="segment">
+                ${d.filters
+                  .map(
+                    (f) => `<button class="segment__btn ${f === cat ? "is-active" : ""}"
+                              type="button" aria-pressed="${f === cat}"
+                              data-trainingcat="${esc(f)}">${esc(f)}</button>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
       </div>
-      <div class="grid grid--2">
+      ${
+        !d.modules.length
+          ? `<div class="card">${empty(
+              "book",
+              "No modules yet.",
+              "A module is one thing a technician must be able to do. Start with the one that causes the most callbacks."
+            )}</div>`
+          : !visibleModules.length
+            ? `<div class="card">${empty("filter", `No ${cat.toLowerCase()} modules.`, "")}</div>`
+            : `<div class="grid grid--2">
         ${visibleModules
           .map(
             (m) => `
           <button class="modulecard" type="button">
             <div class="modulecard__top">
               <span class="pill pill--${m.cat === "Technical" ? "steel" : m.cat === "Customer" ? "brass" : m.cat === "Leadership" ? "red" : "green"}">${esc(m.cat)}</span>
-              <span class="statuspill statuspill--${m.status.toLowerCase()}">${esc(m.status)}</span>
+              <span class="statuspill statuspill--${String(m.status).toLowerCase()}">${esc(m.status)}</span>
             </div>
             <div class="modulecard__body">
               <div style="flex:1">
@@ -620,7 +622,8 @@ export function viewTraining() {
           </button>`
           )
           .join("")}
-      </div>
+      </div>`
+      }
     </section>`;
 
   return `${pageHead({ ...d, actions: [d.action] })}${banner}${stats}${library}`;
@@ -655,7 +658,8 @@ export function viewCalendar() {
         .join("")}
     </section>`;
 
-  const events = `
+  const events = visibleEvents.length
+    ? `
     <section class="card">
       ${cardHead(
         "Upcoming",
@@ -686,7 +690,14 @@ export function viewCalendar() {
           })
           .join("")}
       </div>
-    </section>`;
+    </section>`
+    : emptyCard(
+        "Upcoming",
+        `${activeLayer.title} calendar`,
+        "calendar",
+        "Nothing scheduled on this layer.",
+        "Add an event and it appears here for everyone in scope."
+      );
 
   const guide = `
     <section class="trailstrip"></section>
@@ -724,8 +735,12 @@ export function viewCoaching() {
       <div class="card__body">
         <label class="field">
           <span class="field__label">Technician</span>
-          <select class="select">
-            ${people.map((p) => `<option ${p.id === "dm" ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+          <select class="select" ${people.length ? "" : "disabled"}>
+            ${
+              people.length
+                ? people.map((p) => `<option>${esc(p.name)}</option>`).join("")
+                : `<option>No technicians yet</option>`
+            }
           </select>
         </label>
 
@@ -736,18 +751,22 @@ export function viewCoaching() {
 
         <div class="field">
           <span class="field__label">Assign focused training</span>
-          ${d.form.modules
-            .map(
-              (m) => `
-            <button class="checkrow ${m.checked ? "is-checked" : ""}" type="button" data-toggle="check">
+          ${
+            training.modules.length
+              ? training.modules
+                  .map(
+                    (m) => `
+            <button class="checkrow" type="button" data-toggle="check">
               <span class="checkrow__box">${icon("check", "icon icon-sm")}</span>
               <span>
                 <span class="checkrow__title" style="display:block">${esc(m.title)}</span>
                 <span class="checkrow__meta">${esc(m.meta)}</span>
               </span>
             </button>`
-            )
-            .join("")}
+                  )
+                  .join("")
+              : `<p class="field__note">No training modules yet. Build one in Training and it becomes assignable here.</p>`
+          }
         </div>
 
         <div class="grid grid--2" style="gap:14px">
@@ -767,13 +786,15 @@ export function viewCoaching() {
       </div>
     </section>`;
 
-  const queue = `
+  const queue = d.queue.items.length
+    ? `
     <section class="card">
-      ${cardHead(d.queue.eyebrow, d.queue.title, `<span class="row__chev">${icon("filter")}</span>`)}
+      ${cardHead(d.queue.eyebrow, `${d.queue.items.length} active plans`, `<span class="row__chev">${icon("filter")}</span>`)}
       <div class="rows">
         ${d.queue.items
           .map((it) => {
             const p = byId(it.who);
+            if (!p) return "";
             return `
           <article class="action">
             ${avatar(p)}
@@ -792,7 +813,14 @@ export function viewCoaching() {
           })
           .join("")}
       </div>
-    </section>`;
+    </section>`
+    : emptyCard(
+        d.queue.eyebrow,
+        "No active plans",
+        "message",
+        "Nobody is being coached right now.",
+        "A plan names one gap, assigns one piece of practice, and sets the date you will judge it."
+      );
 
   return `${pageHead(d)}${form}${queue}`;
 }
@@ -802,9 +830,25 @@ export function viewCoaching() {
    ============================================================ */
 export function viewSkills() {
   const d = skills;
+  const head = pageHead({ ...d, actions: [d.action] });
   const mark = { y: ["yes", "check"], w: ["wip", "clock"], n: ["no", "minus"] };
 
-  const risk = `
+  if (!d.columns.length || !people.length) {
+    return `${head}${emptyCard(
+      "Department resilience",
+      "No skills defined",
+      "grid",
+      !people.length && !d.columns.length
+        ? "You need a roster and a skill list before coverage means anything."
+        : !d.columns.length
+          ? "No skills have been defined yet."
+          : "No technicians on the roster yet.",
+      "Name the jobs this department must always be able to do. Each one becomes a column, and every technician is certified, in progress, or not trained."
+    )}`;
+  }
+
+  const risk = d.risk
+    ? `
     <section class="riskbanner">
       <div class="tile-icon tile-icon--red">${icon("shield")}</div>
       <div>
@@ -812,22 +856,24 @@ export function viewSkills() {
         <h2 class="riskbanner__title">${esc(d.risk.title)}</h2>
         <p class="riskbanner__desc">${esc(d.risk.desc)}</p>
       </div>
-    </section>`;
+    </section>`
+    : "";
 
-  const coverage = `
-    <section class="grid grid--3">
-      ${d.coverage
-        .map((c) => {
-          const pct = Math.round((c.have / c.total) * 100);
-          return `
+  const coverage = d.coverage.length
+    ? `<section class="grid grid--3">
+        ${d.coverage
+          .map((c) => {
+            const pct = c.total ? Math.round((c.have / c.total) * 100) : 0;
+            return `
         <article class="coverage">
           <p class="coverage__label">${esc(c.label)}</p>
           <p class="coverage__value num">${c.have}<small> / ${c.total}</small></p>
           <div class="meter"><span class="meter__fill${pct < 60 ? " meter__fill--red" : ""}" style="width:${pct}%"></span></div>
         </article>`;
-        })
-        .join("")}
-    </section>`;
+          })
+          .join("")}
+      </section>`
+    : "";
 
   const legend = `
     <div class="legendbar">
@@ -861,9 +907,10 @@ export function viewSkills() {
                     </div>
                   </div>
                 </td>
-                ${d.matrix[p.id]
-                  .map((v) => {
-                    const [cls, ic] = mark[v];
+                ${d.columns
+                  .map((_, i) => {
+                    const v = (d.matrix[p.id] || [])[i] || "n";
+                    const [cls, ic] = mark[v] || mark.n;
                     return `<td><span class="cellmark cellmark--${cls}">${icon(ic, "icon icon-sm")}</span></td>`;
                   })
                   .join("")}
@@ -875,7 +922,7 @@ export function viewSkills() {
       </div>
     </section>`;
 
-  return `${pageHead({ ...d, actions: [d.action] })}${risk}${coverage}${table}`;
+  return `${head}${risk}${coverage}${table}`;
 }
 
 /* ============================================================
@@ -883,39 +930,38 @@ export function viewSkills() {
    ============================================================ */
 export function viewField() {
   const d = field;
-  const tab = ui.tabs.field;
+  const tab = ui.tabs.field === "reviews" ? "quality" : ui.tabs.field;
 
-  const scoreboard = `
-    <section class="grid grid--4">
-      ${d.stats
-        .map(
-          (s) => `
+  const scoreboard = d.stats.length
+    ? `<section class="grid grid--4">
+        ${d.stats
+          .map(
+            (s) => `
         <article class="stat stat--inline">
           <div class="tile-icon tile-icon--red">${icon(s.icon)}</div>
           <div style="min-width:0">
             <p class="stat__label">${esc(s.label)}</p>
             <p class="stat__value num">${esc(s.value)}</p>
-            <p class="stat__note">${esc(s.note)}</p>
+            <p class="stat__note">${esc(s.note || "")}</p>
           </div>
         </article>`
-        )
-        .join("")}
-    </section>`;
+          )
+          .join("")}
+      </section>`
+    : "";
 
   const tabs = tabbar("field", d.tabs, tab);
 
-  /* ---- job quality ---- */
+  const serviceTeam = people.filter((p) => p.team === "Service");
+
   const quality = `
     <section class="split">
-      <article class="card">
-        ${cardHead(
-          d.queue.eyebrow,
-          d.queue.title,
-          `<span class="readiness num">${reviewedPct()}%</span>`
-        )}
+      ${
+        serviceTeam.length
+          ? `<article class="card">
+        ${cardHead(d.queue.eyebrow, d.queue.title, `<span class="readiness num">${reviewedPct()}%</span>`)}
         <div class="rows">
-          ${people
-            .filter((p) => p.team === "Service")
+          ${serviceTeam
             .map((p) => {
               const done = ui.selected.reviewed.includes(p.id);
               return `
@@ -923,11 +969,7 @@ export function viewField() {
               ${avatar(p)}
               <div class="row__main">
                 <p class="row__title">${esc(p.name)}</p>
-                <p class="row__sub">${
-                  done
-                    ? "Photos, notes, forms, and customer closeout reviewed"
-                    : "One completed job waiting for review"
-                }</p>
+                <p class="row__sub">${done ? "Reviewed" : "Waiting for review"}</p>
               </div>
               <span class="pill pill--${done ? "green" : "red"}">${done ? "Reviewed" : "Open"}</span>
               <button class="btn btn--ghost" type="button" style="padding:7px 13px"
@@ -936,9 +978,19 @@ export function viewField() {
             })
             .join("")}
         </div>
-      </article>
+      </article>`
+          : emptyCard(
+              d.queue.eyebrow,
+              d.queue.title,
+              "clipboard",
+              "No jobs waiting for review.",
+              "Completed jobs appear here for photo, note, form, and closeout verification."
+            )
+      }
 
-      <aside class="card">
+      ${
+        d.risks.items.length
+          ? `<aside class="card">
         ${cardHead(d.risks.eyebrow, d.risks.title)}
         <div class="rows">
           ${d.risks.items
@@ -954,15 +1006,22 @@ export function viewField() {
             )
             .join("")}
         </div>
-      </aside>
+      </aside>`
+          : emptyCard(
+              d.risks.eyebrow,
+              d.risks.title,
+              "alert",
+              "Nothing flagged.",
+              "Recurring quality problems get listed here in priority order."
+            )
+      }
     </section>`;
 
-  /* ---- standards library ---- */
-  const standards = `
-    <section class="grid grid--2">
-      ${d.standards
-        .map(
-          (s) => `
+  const standards = d.standards.length
+    ? `<section class="grid grid--2">
+        ${d.standards
+          .map(
+            (s) => `
         <article class="standard">
           <div class="standard__top">
             <div class="tile-icon tile-icon--brass">${icon(s.icon)}</div>
@@ -975,60 +1034,25 @@ export function viewField() {
             <button class="linkbtn" type="button">Open standard${icon("chevronRight", "icon icon-sm")}</button>
           </footer>
         </article>`
-        )
-        .join("")}
-    </section>`;
+          )
+          .join("")}
+      </section>`
+    : emptyCard(
+        "Standards library",
+        "No standards written",
+        "book",
+        "Nothing has been documented yet.",
+        "A standard says what good looks like and who owns it. Write the ones people argue about first."
+      );
 
-  /* ---- customer reviews ---- */
-  const r = d.reviews;
-  const reviews = `
-    <section class="split">
-      <article class="card">
-        ${cardHead(r.eyebrow, r.title, `<span class="badge-count">${r.count}</span>`)}
-        <div>
-          ${r.items
-            .map(
-              (it) => `
-            <article class="review">
-              <p class="review__stars" aria-label="${it.stars} out of 5">${"★".repeat(it.stars)}${"☆".repeat(5 - it.stars)}</p>
-              <blockquote class="review__quote">&ldquo;${esc(it.quote)}&rdquo;</blockquote>
-              <footer class="review__foot">
-                <strong>${esc(it.name)}</strong>
-                <small>${esc(it.meta)}</small>
-              </footer>
-            </article>`
-            )
-            .join("")}
-        </div>
-      </article>
-
-      <aside class="card">
-        ${cardHead(r.themes.eyebrow, r.themes.title)}
-        <div class="card__body">
-          ${r.themes.items
-            .map(
-              (t) => `
-            <div class="theme">
-              <div class="theme__head">
-                <strong>${esc(t.label)}</strong>
-                <span class="row__sub num">${t.mentions} mentions</span>
-              </div>
-              <div class="meter"><span class="meter__fill meter__fill--brass" style="width:${t.pct}%"></span></div>
-            </div>`
-            )
-            .join("")}
-          <p class="callout callout--brass">${icon("sparkle", "icon icon-sm")}<span>${esc(r.themes.callout)}</span></p>
-        </div>
-      </aside>
-    </section>`;
-
-  const panel = tab === "standards" ? standards : tab === "reviews" ? reviews : quality;
+  const panel = tab === "standards" ? standards : quality;
 
   return `${pageHead({ ...d, actions: [d.action] })}${scoreboard}${tabs}${tabpanel("field", tab, panel)}`;
 }
 
 function reviewedPct() {
   const service = people.filter((p) => p.team === "Service");
+  if (!service.length) return 0;
   const done = service.filter((p) => ui.selected.reviewed.includes(p.id)).length;
   return Math.round((done / service.length) * 100);
 }
@@ -1044,12 +1068,15 @@ export function viewGrowth() {
   /* ---- growth queue ---- */
   const queue = `
     <section class="split">
-      <article class="card">
-        ${cardHead(d.queue.eyebrow, d.queue.title, `<span class="badge-count">${d.queue.count}</span>`)}
+      ${
+        d.queue.items.length
+          ? `<article class="card">
+        ${cardHead(d.queue.eyebrow, d.queue.title, `<span class="badge-count">${d.queue.items.length}</span>`)}
         <div class="rows">
           ${d.queue.items
             .map((it) => {
               const p = byId(it.who);
+              if (!p) return "";
               return `
             <button class="row row--link" type="button" data-tab="growth:workspace">
               ${avatar(p)}
@@ -1064,9 +1091,19 @@ export function viewGrowth() {
             })
             .join("")}
         </div>
-      </article>
+      </article>`
+          : emptyCard(
+              d.queue.eyebrow,
+              d.queue.title,
+              "message",
+              "Nothing needs a next step.",
+              "Due one-on-ones, stretch assignments, and certification decisions collect here."
+            )
+      }
 
-      <aside class="card">
+      ${
+        d.promotions.items.length
+          ? `<aside class="card">
         ${cardHead(d.promotions.eyebrow, d.promotions.title)}
         <div>
           ${d.promotions.items
@@ -1085,7 +1122,15 @@ export function viewGrowth() {
             )
             .join("")}
         </div>
-      </aside>
+      </aside>`
+          : emptyCard(
+              d.promotions.eyebrow,
+              d.promotions.title,
+              "growth",
+              "No one is tracked for promotion.",
+              "Define what the next role requires, and readiness becomes measurable instead of a hunch."
+            )
+      }
     </section>`;
 
   /* ---- one-on-one workspace ---- */
@@ -1098,8 +1143,12 @@ export function viewGrowth() {
           <div class="grid grid--2" style="gap:14px">
             <label class="field" style="margin:0">
               <span class="field__label">Employee</span>
-              <select class="select">
-                ${people.map((p) => `<option ${p.id === o.employee ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+              <select class="select" ${people.length ? "" : "disabled"}>
+                ${
+                  people.length
+                    ? people.map((p) => `<option ${p.id === o.employee ? "selected" : ""}>${esc(p.name)}</option>`).join("")
+                    : `<option>No technicians yet</option>`
+                }
               </select>
             </label>
             <label class="field" style="margin:0">
@@ -1164,17 +1213,16 @@ export function viewGrowth() {
 
   /* ---- evaluation requests ---- */
   const e = d.evaluations;
-  const evaluations = `
+  const evaluations = e.rows.length
+    ? `
     <section class="card">
-      ${cardHead(
-        e.eyebrow,
-        e.title,
-        `<button class="btn btn--ghost" type="button" style="padding:8px 14px">${esc(e.action)}</button>`
-      )}
+      ${cardHead(e.eyebrow, e.title,
+        `<button class="btn btn--ghost" type="button" style="padding:8px 14px">${esc(e.action)}</button>`)}
       <div class="rows">
         ${e.rows
           .map((row) => {
             const p = byId(row.who);
+            if (!p) return "";
             return `
           <div class="row">
             ${avatar(p)}
@@ -1189,7 +1237,14 @@ export function viewGrowth() {
           })
           .join("")}
       </div>
-    </section>`;
+    </section>`
+    : emptyCard(
+        e.eyebrow,
+        e.title,
+        "clipboard",
+        "No requests yet.",
+        "When a technician asks to be evaluated for the next role, it lands here."
+      );
 
   const panel =
     tab === "workspace" ? workspace : tab === "evaluations" ? evaluations : queue;
@@ -1212,26 +1267,34 @@ export function viewSystems() {
       </div>
     </section>`;
 
-  const sources = `
+  const sources = d.sources.length
+    ? `
     <section class="grid grid--2">
       ${d.sources
         .map(
-          (s) => `
+          (src) => `
         <article class="syscard">
           <div class="syscard__top">
-            <div class="tile-icon tile-icon--green">${icon(s.icon)}</div>
-            <span class="statuspill statuspill--${s.status.toLowerCase()}">${esc(s.status)}</span>
+            <div class="tile-icon tile-icon--green">${icon(src.icon)}</div>
+            <span class="statuspill statuspill--${String(src.status).toLowerCase()}">${esc(src.status)}</span>
           </div>
-          <h3 class="syscard__name">${esc(s.name)}</h3>
-          <p class="syscard__role">${esc(s.role)}</p>
-          <p class="syscard__scope">${esc(s.scope)}</p>
+          <h3 class="syscard__name">${esc(src.name)}</h3>
+          <p class="syscard__role">${esc(src.role)}</p>
+          <p class="syscard__scope">${esc(src.scope)}</p>
           <div class="syscard__foot">
             <button class="linkbtn" type="button">View data contract${icon("external", "icon icon-sm")}</button>
           </div>
         </article>`
         )
         .join("")}
-    </section>`;
+    </section>`
+    : emptyCard(
+        "Connected sources",
+        "Nothing connected",
+        "link",
+        "The Lodge stands on its own.",
+        "Every number here is entered and verified inside it. Add a source only when it has an owner, a scope, and a failure policy."
+      );
 
   const sequence = `
     <section class="card">
@@ -1319,7 +1382,7 @@ export function viewAdmin() {
     </section>
 
     <section class="card">
-      ${cardHead(d.setup.eyebrow, d.setup.title, `<span class="badge-count">${d.setup.count}</span>`)}
+      ${cardHead(d.setup.eyebrow, d.setup.title, `<span class="badge-count">${d.setup.items.length}</span>`)}
       <div class="rows">
         ${d.setup.items
           .map(
@@ -1546,13 +1609,11 @@ export function viewAdmin() {
     </section>`;
 
   /* ---- audit log ---- */
-  const audit = `
+  const audit = auditEntries.length
+    ? `
     <section class="card">
-      ${cardHead(
-        "Audit log",
-        "Recent administrative activity",
-        `<span class="scopebadge">${icon("shield", "icon icon-sm")}System</span>`
-      )}
+      ${cardHead("Audit log", "Recent administrative activity",
+        `<span class="scopebadge">${icon("shield", "icon icon-sm")}System</span>`)}
       <div class="rows">
         ${auditEntries
           .map(
@@ -1571,7 +1632,14 @@ export function viewAdmin() {
           )
           .join("")}
       </div>
-    </section>`;
+    </section>`
+    : emptyCard(
+        "Audit log",
+        "No activity recorded",
+        "clipboard",
+        "Nothing has been changed yet.",
+        "Every access change is recorded here with who made it and when."
+      );
 
   const panel =
     tab === "people" ? people

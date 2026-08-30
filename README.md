@@ -7,8 +7,10 @@ type, colour system, and section structure, rebuilt as a plain static site.
 The product is presented as **The Pioneer Lodge**; "The Lodge" remains the
 name of the dashboard section.
 
-All content is **illustrative sample data**. Nothing reads from ServiceTitan,
-a database, or any other system — there is no auth, no API, and no backend.
+**It ships empty on purpose.** The demo records were stripped out so the
+department starts from a clean slate. Every list renders an empty state until
+you add real rows. Nothing reads from ServiceTitan or any other system — the
+Lodge is designed to stand on its own.
 
 ## What's here
 
@@ -16,7 +18,7 @@ a database, or any other system — there is no auth, no API, and no backend.
 | --- | --- |
 | `index.html` | Page shell and font loading |
 | `styles.css` | Full design system — tokens, layout, components, responsive rules |
-| `data.js` | **All sample content.** Edit this to change what the interface shows |
+| `data.js` | **All content.** Structure is filled in; records are empty arrays with the shape documented inline |
 | `views.js` | One render function per section |
 | `state.js` | Shared UI state — active tab, filters, selections |
 | `app.js` | Shell chrome, navigation, and event handling |
@@ -33,6 +35,21 @@ Field operations · Growth & 1:1s · Systems · Admin Workshop
 
 Each is addressable by hash — `/#training`, `/#admin`, and so on — so links
 and browser back/forward work.
+
+## Adding content
+
+`data.js` separates two things:
+
+- **Structure** — navigation, section headings, tab definitions, form
+  options, permission templates, the coaching conversation guide. Filled in;
+  leave it alone unless you're changing the product.
+- **Records** — people, training modules, calendar events, coaching plans,
+  audit entries. Empty arrays, each with a comment showing the shape it
+  expects.
+
+Start with the roster (`people`), because Team, Skill coverage, Coaching,
+Field operations, and Growth all read from it. Then add training modules —
+they become assignable inside a coaching plan automatically.
 
 ## What's actually interactive
 
